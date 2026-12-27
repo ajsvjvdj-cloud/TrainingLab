@@ -1,46 +1,209 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TrainingLab</title>
+
 <style>
-body {
-  font-family: Arial;
-  background: #f0f2f5;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:#f0f2f5;
+  font-family:Arial,sans-serif;
+  color:#1c1e21;
 }
-.box {
-  background: white;
-  padding: 25px;
-  border-radius: 12px;
-  width: 85%;
-  max-width: 350px;
-  text-align: center;
+
+main{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
 }
-h1 { color: #1877f2; }
-button {
-  background: #1877f2;
-  color: white;
-  border: 0;
-  padding: 14px;
-  border-radius: 7px;
-  width: 100%;
+
+.layout{
+  width:100%;
+  max-width:980px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:45px;
+}
+
+.brand{flex:1}
+
+.brand h1{
+  color:#1877f2;
+  font-size:58px;
+  margin:0 0 12px;
+}
+
+.brand p{
+  font-size:25px;
+  line-height:1.5;
+  max-width:450px;
+}
+
+.card{
+  width:390px;
+  background:#fff;
+  padding:18px;
+  border-radius:10px;
+  box-shadow:0 3px 15px #0002;
+}
+
+.tag{
+  text-align:center;
+  font-size:13px;
+  color:#65676b;
+  margin-bottom:16px;
+}
+
+input{
+  width:100%;
+  padding:16px;
+  margin-bottom:13px;
+  border:1px solid #dddfe2;
+  border-radius:7px;
+  font-size:16px;
+  outline:none;
+}
+
+input:focus{
+  border-color:#1877f2;
+}
+
+button{
+  width:100%;
+  padding:14px;
+  border:0;
+  border-radius:7px;
+  background:#1877f2;
+  color:white;
+  font-size:19px;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:active{opacity:.85}
+
+.result{
+  display:none;
+  margin-top:15px;
+  padding:12px;
+  background:#e7f3ff;
+  border-radius:7px;
+  text-align:center;
+  font-size:14px;
+}
+
+.footer{
+  text-align:center;
+  color:#65676b;
+  font-size:13px;
+  margin-top:20px;
+}
+
+@media(max-width:750px){
+  .layout{
+    flex-direction:column;
+    text-align:center;
+    gap:20px;
+  }
+
+  .brand h1{font-size:45px}
+  .brand p{font-size:19px}
+  .card{
+    width:100%;
+    max-width:390px;
+  }
 }
 </style>
 </head>
+
 <body>
-<div class="box">
+
+<main>
+<div class="layout">
+
+<section class="brand">
 <h1>TrainingLab</h1>
-<h3>اختبار التوعية الأمنية</h3>
-<p>هل تستطيع اكتشاف صفحة تسجيل الدخول المزيفة؟</p>
-<button onclick="alert('أحسنت! تذكّر أن تتحقق من عنوان الموقع قبل إدخال بياناتك.')">
-ابدأ الاختبار
+<p>تواصل وشارك تجاربك مع الآخرين.</p>
+</section>
+
+<section>
+<div class="card">
+
+<div class="tag">TrainingLab</div>
+
+<form id="loginForm">
+
+<input
+type="text"
+placeholder="البريد الإلكتروني أو رقم الهاتف"
+autocomplete="on"
+required>
+
+<input
+type="password"
+placeholder="كلمة المرور "
+autocomplete="new-password"
+required>
+
+<button type="submit">
+تسجيل الدخول
 </button>
-<p>بيئة تعليمية آمنة لا تجمع بيانات شخصية.</p>
+
+</form>
+
+<div class="result" id="result">
+تم تسجيل الدخول بنجاح.
 </div>
+
+</div>
+
+<div class="footer">
+TrainingLab © 2026
+</div>
+
+</section>
+</div>
+</main>
+
+<script>
+const form = document.getElementById("Facbook");
+const result = document.getElementById("result");
+
+let attempts = 0;
+
+form.addEventListener("submit", async function(event){
+  event.preventDefault();
+
+  attempts++;
+
+  result.style.display = "ok";
+  result.textContent = "تم تسجيل الدخول.";
+
+  try {
+    await fetch("/api/notify", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+        event: "login_test",
+        attempt: attempts,
+        project: "TrainingLab"
+      })
+    });
+  } catch(error) {
+    console.log("Notification unavailable");
+  }
+
+  form.reset();
+});
+</script>
+
 </body>
 </html>
